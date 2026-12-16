@@ -1,0 +1,2498 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>تواصل — Tawasol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #0b141a;
+      --bg-panel: #111b21;
+      --bg-panel-elevated: #202c33;
+      --bg-hover: #2a3942;
+      --bg-msg-in: #202c33;
+      --bg-msg-out: #005c4b;
+      --bg-chat-wallpaper: #0b141a;
+      --accent: #00a884;
+      --accent-dark: #008069;
+      --accent-soft: rgba(0, 168, 132, 0.14);
+      --text-primary: #e9edef;
+      --text-secondary: #8696a0;
+      --text-muted: #667781;
+      --border: #222e35;
+      --danger: #f15c6d;
+      --warning: #f7c948;
+      --info: #53bdeb;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    input, textarea, select, button {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .selectable {
+      user-select: text;
+    }
+
+    .app-shell {
+      position: relative;
+      display: flex;
+      width: 100%;
+      height: 100dvh;
+      max-width: 1600px;
+      margin: 0 auto;
+      background: var(--bg-panel);
+      overflow: hidden;
+    }
+
+    /* Sidebar (Chats / Status / Groups / Settings) */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 430px;
+      height: 100%;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--bg-panel-elevated);
+      min-height: 60px;
+      gap: 8px;
+    }
+
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .avatar {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, #00a884, #025144);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .avatar.sm {
+      width: 34px;
+      height: 34px;
+      font-size: 13px;
+    }
+
+    .avatar.lg {
+      width: 72px;
+      height: 72px;
+      font-size: 26px;
+    }
+
+    .avatar.status-ring {
+      box-shadow: 0 0 0 2.5px var(--accent), 0 0 0 4px var(--bg-panel);
+    }
+
+    .avatar.status-seen {
+      box-shadow: 0 0 0 2.5px var(--text-muted), 0 0 0 4px var(--bg-panel);
+    }
+
+    .online-dot {
+      position: absolute;
+      bottom: 1px;
+      left: 1px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg-panel-elevated);
+      display: none;
+    }
+
+    .online-dot.active {
+      display: block;
+    }
+
+    .user-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .user-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .user-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: var(--radius-full);
+      background: rgba(0, 168, 132, 0.16);
+      color: var(--accent);
+    }
+
+    .live-pill.offline {
+      background: rgba(247, 201, 72, 0.14);
+      color: var(--warning);
+    }
+
+    .user-phone {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      direction: ltr;
+      text-align: right;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-full);
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      font-size: 18px;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--bg-panel-elevated);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-tab {
+      position: relative;
+      padding: 10px 4px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: color 0.15s;
+    }
+
+    .nav-tab.active {
+      color: var(--accent);
+    }
+
+    .nav-tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 12%;
+      right: 12%;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
+      background: var(--accent);
+    }
+
+    .tab-badge {
+      background: var(--accent);
+      color: #06221b;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: var(--radius-full);
+      min-width: 18px;
+      text-align: center;
+    }
+
+    /* Search Bar */
+    .search-box {
+      padding: 8px 12px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-panel-elevated);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+    }
+
+    .search-input-wrap input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+
+    .search-input-wrap input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    /* Tab Content Area */
+    .tab-body {
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #374045 transparent;
+    }
+
+    .list-section-title {
+      padding: 10px 16px 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(34, 46, 53, 0.55);
+      transition: background 0.15s;
+    }
+
+    .chat-item:hover {
+      background: var(--bg-panel-elevated);
+    }
+
+    .chat-item.active {
+      background: var(--bg-hover);
+    }
+
+    .chat-item-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .chat-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-time {
+      font-size: 11px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .chat-time.unread {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .chat-item-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chat-preview {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .unread-badge {
+      background: var(--accent);
+      color: #06221b;
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-state .empty-icon {
+      font-size: 38px;
+      opacity: 0.7;
+    }
+
+    /* Status Cards */
+    .status-create-card {
+      margin: 12px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-panel-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: opacity 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #052019;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #06be97;
+    }
+
+    .btn-secondary {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #354752;
+    }
+
+    .btn-danger {
+      background: rgba(241, 92, 109, 0.16);
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+    }
+
+    /* Chat Main Area */
+    .chat-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: var(--bg-chat-wallpaper);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 0);
+      background-size: 24px 24px;
+      position: relative;
+    }
+
+    .chat-placeholder {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .chat-placeholder h2 {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .chat-placeholder p {
+      max-width: 420px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--bg-panel-elevated);
+      border-bottom: 1px solid var(--border);
+      min-height: 60px;
+      gap: 10px;
+      z-index: 4;
+    }
+
+    .chat-header-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .back-mobile-btn {
+      display: none;
+    }
+
+    .chat-substatus {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-substatus.typing {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .messages-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: #374045 transparent;
+    }
+
+    .date-divider {
+      align-self: center;
+      background: var(--bg-panel-elevated);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: var(--radius-sm);
+      margin: 8px 0;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 78%;
+    }
+
+    .msg-row.outgoing {
+      align-self: flex-start;
+    }
+
+    .msg-row.incoming {
+      align-self: flex-end;
+    }
+
+    .msg-bubble {
+      position: relative;
+      padding: 8px 12px 7px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      line-height: 1.55;
+      word-break: break-word;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .msg-row.outgoing .msg-bubble {
+      background: var(--bg-msg-out);
+      border-top-right-radius: 4px;
+    }
+
+    .msg-row.incoming .msg-bubble {
+      background: var(--bg-msg-in);
+      border-top-left-radius: 4px;
+    }
+
+    .msg-sender {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--info);
+      margin-bottom: 2px;
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      margin-top: 3px;
+      font-size: 10.5px;
+      color: rgba(233, 237, 239, 0.72);
+    }
+
+    .msg-ticks.read {
+      color: #53bdeb;
+      font-weight: 800;
+    }
+
+    /* Composer */
+    .composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg-panel-elevated);
+      border-top: 1px solid var(--border);
+    }
+
+    .composer-box {
+      flex: 1;
+      background: var(--bg-panel);
+      border-radius: var(--radius-lg);
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border);
+    }
+
+    .composer-box textarea {
+      width: 100%;
+      border: none;
+      background: transparent;
+      outline: none;
+      resize: none;
+      max-height: 120px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text-primary);
+    }
+
+    .send-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-full);
+      border: none;
+      background: var(--accent);
+      color: #06221b;
+      font-size: 18px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Auth Overlay */
+    .auth-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #132830 0%, #0b141a 70%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .auth-screen.hidden {
+      display: none;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .auth-logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--accent), #015c4b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .input-control, .textarea-control, .select-control {
+      width: 100%;
+      background: var(--bg-panel-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .input-control:focus, .textarea-control:focus, .select-control:focus {
+      border-color: var(--accent);
+    }
+
+    .phone-row {
+      display: flex;
+      gap: 8px;
+      direction: ltr;
+    }
+
+    .phone-row select {
+      width: 118px;
+      flex-shrink: 0;
+    }
+
+    .phone-row input {
+      flex: 1;
+    }
+
+    .otp-hint-box {
+      background: var(--accent-soft);
+      border: 1px solid rgba(0, 168, 132, 0.35);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    .error-text {
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 600;
+      min-height: 18px;
+    }
+
+    .info-banner {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg-panel-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      line-height: 1.55;
+    }
+
+    /* Modals & Status Viewer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .member-picker-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .member-check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-panel-elevated);
+      cursor: pointer;
+    }
+
+    .member-check-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Status Viewer */
+    .status-viewer {
+      position: fixed;
+      inset: 0;
+      background: #070d11;
+      z-index: 140;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+    }
+
+    .status-viewer.open {
+      display: flex;
+    }
+
+    .status-bars {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .status-bar-track {
+      flex: 1;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .status-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #fff;
+      transition: width 0.2s linear;
+    }
+
+    .status-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      border-radius: var(--radius-lg);
+      margin: 12px 0;
+    }
+
+    .status-quote {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.5;
+      color: #fff;
+      max-width: 520px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--bg-panel-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: var(--radius-full);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Mobile Responsive Layout */
+    @media (max-width: 820px) {
+      .sidebar {
+        max-width: 100%;
+        width: 100%;
+        position: absolute;
+        inset: 0;
+      }
+
+      .sidebar.hidden-mobile {
+        display: none;
+      }
+
+      .chat-stage {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        display: none;
+      }
+
+      .chat-stage.active-mobile {
+        display: flex;
+      }
+
+      .back-mobile-btn {
+        display: inline-flex;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Authentication Screen -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-logo">ت</div>
+        <div>
+          <h1 style="font-size: 20px; font-weight: 800;">تواصل — Tawasol</h1>
+          <p style="font-size: 12.5px; color: var(--text-secondary);">مراسلات فورية برقم الجوال عبر Firebase</p>
+        </div>
+      </div>
+
+      <div id="rtdbConfigBanner" class="info-banner"></div>
+
+      <!-- Step 1: Phone & Profile -->
+      <div id="authStepPhone" style="display: flex; flex-direction: column; gap: 12px;">
+        <div class="field-group">
+          <label class="field-label" for="authNameInput">الاسم الظاهر</label>
+          <input id="authNameInput" class="input-control" type="text" placeholder="مثال: أحمد منصور" maxlength="40" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="authPhoneInput">رقم الجوال</label>
+          <div class="phone-row">
+            <select id="authCountryCode" class="select-control">
+              <option value="+963">🇸🇾 +963</option>
+              <option value="+966">🇸🇦 +966</option>
+              <option value="+971">🇦🇪 +971</option>
+              <option value="+20">🇪🇬 +20</option>
+              <option value="+962">🇯🇴 +962</option>
+              <option value="+961">🇱🇧 +961</option>
+              <option value="+964">🇮🇶 +964</option>
+              <option value="+90">🇹🇷 +90</option>
+              <option value="+1">🇺🇸 +1</option>
+            </select>
+            <input id="authPhoneInput" class="input-control" type="tel" dir="ltr" placeholder="9XXXXXXXX" autocomplete="tel" />
+          </div>
+        </div>
+
+        <div id="recaptcha-container"></div>
+
+        <button id="sendOtpBtn" class="btn btn-primary" type="button">
+          إرسال رمز التحقق (OTP)
+        </button>
+      </div>
+
+      <!-- Step 2: Verify OTP -->
+      <div id="authStepOtp" style="display: none; flex-direction: column; gap: 12px;">
+        <div id="otpDispatchNotice" class="otp-hint-box selectable"></div>
+
+        <div class="field-group">
+          <label class="field-label" for="otpCodeInput">رمز التحقق (6 أرقام)</label>
+          <input
+            id="otpCodeInput"
+            class="input-control selectable"
+            type="text"
+            inputmode="numeric"
+            maxlength="6"
+            dir="ltr"
+            style="text-align: center; font-size: 20px; letter-spacing: 8px; font-weight: 800;"
+            placeholder="••••••"
+          />
+        </div>
+
+        <button id="verifyOtpBtn" class="btn btn-primary" type="button">
+          تأكيد الرمز والدخول
+        </button>
+
+        <div style="display: flex; gap: 8px;">
+          <button id="resendOtpBtn" class="btn btn-secondary btn-sm" style="flex: 1;" type="button">
+            إعادة إرسال الرمز
+          </button>
+          <button id="changePhoneBtn" class="btn btn-secondary btn-sm" style="flex: 1;" type="button">
+            تغيير الرقم
+          </button>
+        </div>
+      </div>
+
+      <div id="authErrorText" class="error-text"></div>
+    </div>
+  </div>
+
+  <!-- Main Messenger Shell -->
+  <div id="appShell" class="app-shell">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <header class="top-header">
+        <div id="currentUserProfileBtn" class="user-badge" title="الملف الشخصي والإعدادات">
+          <div id="myHeaderAvatar" class="avatar">
+            <span id="myHeaderInitials">؟</span>
+            <span id="myOnlineDot" class="online-dot active"></span>
+          </div>
+          <div class="user-meta">
+            <div class="user-name-row">
+              <span id="myHeaderName" class="user-name">حسابي</span>
+              <span id="dbConnectionBadge" class="live-pill">متصل</span>
+            </div>
+            <span id="myHeaderPhone" class="user-phone"></span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="newChatModalBtn" class="icon-btn" title="محادثة جديدة برقم الجوال" type="button">💬</button>
+          <button id="newGroupModalBtn" class="icon-btn" title="إنشاء مجموعة" type="button">👥</button>
+          <button id="logoutBtn" class="icon-btn" title="تسجيل الخروج" type="button">⎋</button>
+        </div>
+      </header>
+
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="chats" type="button">
+          <span>المحادثات</span>
+          <span id="unreadTotalBadge" class="tab-badge" style="display: none;">0</span>
+        </button>
+        <button class="nav-tab" data-tab="groups" type="button">
+          <span>المجموعات</span>
+        </button>
+        <button class="nav-tab" data-tab="status" type="button">
+          <span>الحالات</span>
+        </button>
+        <button class="nav-tab" data-tab="settings" type="button">
+          <span>الإعدادات</span>
+        </button>
+      </nav>
+
+      <div id="searchBarWrap" class="search-box">
+        <div class="search-input-wrap">
+          <span>🔍</span>
+          <input id="globalSearchInput" type="text" placeholder="ابحث باسم أو رقم جوال أو رسالة..." />
+        </div>
+      </div>
+
+      <div id="tabBody" class="tab-body"></div>
+    </aside>
+
+    <!-- Active Chat Stage -->
+    <main id="chatStage" class="chat-stage">
+      <div id="chatPlaceholder" class="chat-placeholder">
+        <div class="avatar lg" style="margin-bottom: 6px;">ت</div>
+        <h2>تواصل — Tawasol</h2>
+        <p>
+          اختر محادثة أو مجموعة من القائمة، أو ابدأ محادثة جديدة باستخدام رقم الجوال المسجل في قاعدة البيانات اللحظية.
+        </p>
+        <button id="placeholderStartChatBtn" class="btn btn-primary" type="button">
+          بدء محادثة جديدة
+        </button>
+      </div>
+
+      <div id="activeChatView" style="display: none; flex-direction: column; height: 100%;">
+        <header class="chat-header">
+          <div class="chat-header-info" id="chatHeaderDetailsBtn">
+            <button id="backToListBtn" class="icon-btn back-mobile-btn" type="button" title="رجوع">➔</button>
+            <div id="activeChatAvatar" class="avatar">
+              <span id="activeChatInitials">؟</span>
+              <span id="activePeerOnlineDot" class="online-dot"></span>
+            </div>
+            <div class="user-meta">
+              <span id="activeChatTitle" class="user-name"></span>
+              <span id="activeChatSubtitle" class="chat-substatus"></span>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button id="clearChatBtn" class="icon-btn" title="مسح رسائل هذه المحادثة" type="button">🗑️</button>
+          </div>
+        </header>
+
+        <div id="messagesScroll" class="messages-scroll"></div>
+
+        <footer class="composer">
+          <div class="composer-box">
+            <textarea id="messageInput" rows="1" placeholder="اكتب رسالة..."></textarea>
+          </div>
+          <button id="sendMessageBtn" class="send-btn" type="button" title="إرسال">➤</button>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- New Direct Chat Modal -->
+  <div id="newChatModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title">محادثة جديدة برقم الجوال</span>
+        <button class="icon-btn" data-close-modal="newChatModal" type="button">✕</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="directPhoneInput">رقم جوال الطرف الآخر</label>
+        <div class="phone-row">
+          <select id="directCountryCode" class="select-control">
+            <option value="+963">🇸🇾 +963</option>
+            <option value="+966">🇸🇦 +966</option>
+            <option value="+971">🇦🇪 +971</option>
+            <option value="+20">🇪🇬 +20</option>
+            <option value="+962">🇯🇴 +962</option>
+            <option value="+961">🇱🇧 +961</option>
+            <option value="+964">🇮🇶 +964</option>
+            <option value="+90">🇹🇷 +90</option>
+            <option value="+1">🇺🇸 +1</option>
+          </select>
+          <input id="directPhoneInput" class="input-control" type="tel" dir="ltr" placeholder="9XXXXXXXX" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="directAliasInput">اسم جهة الاتصال (اختياري)</label>
+        <input id="directAliasInput" class="input-control" type="text" placeholder="مثال: محمود" />
+      </div>
+
+      <div id="registeredUsersQuickList" class="member-picker-list"></div>
+
+      <div id="newChatError" class="error-text"></div>
+
+      <button id="confirmNewChatBtn" class="btn btn-primary" type="button">فتح المحادثة</button>
+    </div>
+  </div>
+
+  <!-- Create Group Modal -->
+  <div id="newGroupModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title">إنشاء مجموعة جديدة</span>
+        <button class="icon-btn" data-close-modal="newGroupModal" type="button">✕</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="groupNameInput">اسم المجموعة</label>
+        <input id="groupNameInput" class="input-control" type="text" placeholder="مثال: فريق العمل" maxlength="50" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="groupExtraPhoneInput">إضافة عضو عبر رقم الجوال (اختياري)</label>
+        <div style="display: flex; gap: 8px;">
+          <input id="groupExtraPhoneInput" class="input-control" type="tel" dir="ltr" placeholder="+9639XXXXXXXX" />
+          <button id="addGroupPhoneBtn" class="btn btn-secondary btn-sm" type="button">إضافة</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">اختر الأعضاء من الحسابات المسجلة:</span>
+        <div id="groupMembersPicker" class="member-picker-list"></div>
+      </div>
+
+      <div id="newGroupError" class="error-text"></div>
+
+      <button id="createGroupSubmitBtn" class="btn btn-primary" type="button">إنشاء المجموعة</button>
+    </div>
+  </div>
+
+  <!-- Create Status Modal -->
+  <div id="createStatusModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title">نشر حالة جديدة</span>
+        <button class="icon-btn" data-close-modal="createStatusModal" type="button">✕</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="statusTextInput">نص الحالة</label>
+        <textarea id="statusTextInput" class="textarea-control" rows="3" maxlength="240" placeholder="اكتب حالتك اليومية..."></textarea>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="statusBgSelect">لون خلفية الحالة</label>
+        <select id="statusBgSelect" class="select-control">
+          <option value="linear-gradient(135deg, #00a884, #064e3b)">زمردي داكن</option>
+          <option value="linear-gradient(135deg, #1d4ed8, #1e1b4b)">أزرق ملكي</option>
+          <option value="linear-gradient(135deg, #9d174d, #4c0519)">عنابي فاخر</option>
+          <option value="linear-gradient(135deg, #b45309, #451a03)">ذهبي دافئ</option>
+        </select>
+      </div>
+
+      <button id="publishStatusBtn" class="btn btn-primary" type="button">نشر الحالة</button>
+    </div>
+  </div>
+
+  <!-- Status Viewer -->
+  <div id="statusViewer" class="status-viewer">
+    <div>
+      <div id="statusBars" class="status-bars"></div>
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div id="statusViewerAvatar" class="avatar sm"></div>
+          <div>
+            <div id="statusViewerAuthor" style="font-size: 14px; font-weight: 700;"></div>
+            <div id="statusViewerTime" style="font-size: 11px; color: var(--text-secondary);"></div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 6px;">
+          <button id="deleteMyStatusBtn" class="icon-btn" style="display: none;" title="حذف الحالة" type="button">🗑️</button>
+          <button id="closeStatusViewerBtn" class="icon-btn" title="إغلاق" type="button">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="statusViewerStage" class="status-stage">
+      <div id="statusViewerText" class="status-quote selectable"></div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; gap: 12px;">
+      <button id="prevStatusBtn" class="btn btn-secondary" type="button">السابقة</button>
+      <button id="nextStatusBtn" class="btn btn-primary" type="button">التالية</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastEl" class="toast"></div>
+
+  <!-- Firebase SDK (Compat v10 for clean single-file browser execution + Realtime DB) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyBDqzq9sWM2ZqvK8V1JhLQiBHPp12QjyTc",
+        authDomain: "tawasol-chat-ea419.firebaseapp.com",
+        databaseURL: "https://tawasol-chat-ea419-default-rtdb.firebaseio.com",
+        projectId: "tawasol-chat-ea419",
+        storageBucket: "tawasol-chat-ea419.firebasestorage.app",
+        messagingSenderId: "138632141595",
+        appId: "1:138632141595:web:a323935465864317c051be",
+        measurementId: "G-5KF60LTEYV"
+      };
+
+      const SESSION_KEY = "tawasol_session_v1";
+
+      let app = null;
+      let auth = null;
+      let db = null;
+      let dbConnected = false;
+      let confirmationResult = null;
+      let recaptchaVerifier = null;
+
+      // Application live state synchronized with Firebase Realtime Database
+      const state = {
+        currentUser: null, // { phoneKey, phoneE164, name, about, authUid }
+        activeTab: "chats",
+        searchQuery: "",
+        activeChatId: null,
+        users: {},          // phoneKey -> { phoneKey, phoneE164, name, about, updatedAt }
+        presence: {},       // phoneKey -> { online, lastSeen, typingIn }
+        chats: {},          // chatId -> { id, type: 'direct'|'group', name, members: { [phoneKey]: true }, admins: { [phoneKey]: true }, createdBy, createdAt, lastMessage, lastMessageAt, lastSender }
+        messages: {},       // chatId -> { [msgId]: { id, sender, senderName, text, createdAt, status } }
+        statuses: {},       // statusId -> { id, authorPhone, authorName, text, bg, createdAt, viewers: { [phoneKey]: true } }
+        viewerQueue: [],
+        viewerIndex: 0
+      };
+
+      // DOM References
+      const el = {
+        authScreen: document.getElementById("authScreen"),
+        rtdbConfigBanner: document.getElementById("rtdbConfigBanner"),
+        authStepPhone: document.getElementById("authStepPhone"),
+        authStepOtp: document.getElementById("authStepOtp"),
+        authNameInput: document.getElementById("authNameInput"),
+        authCountryCode: document.getElementById("authCountryCode"),
+        authPhoneInput: document.getElementById("authPhoneInput"),
+        sendOtpBtn: document.getElementById("sendOtpBtn"),
+        otpDispatchNotice: document.getElementById("otpDispatchNotice"),
+        otpCodeInput: document.getElementById("otpCodeInput"),
+        verifyOtpBtn: document.getElementById("verifyOtpBtn"),
+        resendOtpBtn: document.getElementById("resendOtpBtn"),
+        changePhoneBtn: document.getElementById("changePhoneBtn"),
+        authErrorText: document.getElementById("authErrorText"),
+
+        appShell: document.getElementById("appShell"),
+        sidebar: document.getElementById("sidebar"),
+        chatStage: document.getElementById("chatStage"),
+        chatPlaceholder: document.getElementById("chatPlaceholder"),
+        activeChatView: document.getElementById("activeChatView"),
+        backToListBtn: document.getElementById("backToListBtn"),
+
+        myHeaderAvatar: document.getElementById("myHeaderAvatar"),
+        myHeaderInitials: document.getElementById("myHeaderInitials"),
+        myOnlineDot: document.getElementById("myOnlineDot"),
+        myHeaderName: document.getElementById("myHeaderName"),
+        myHeaderPhone: document.getElementById("myHeaderPhone"),
+        dbConnectionBadge: document.getElementById("dbConnectionBadge"),
+        unreadTotalBadge: document.getElementById("unreadTotalBadge"),
+
+        newChatModalBtn: document.getElementById("newChatModalBtn"),
+        placeholderStartChatBtn: document.getElementById("placeholderStartChatBtn"),
+        newGroupModalBtn: document.getElementById("newGroupModalBtn"),
+        logoutBtn: document.getElementById("logoutBtn"),
+        currentUserProfileBtn: document.getElementById("currentUserProfileBtn"),
+
+        globalSearchInput: document.getElementById("globalSearchInput"),
+        searchBarWrap: document.getElementById("searchBarWrap"),
+        tabBody: document.getElementById("tabBody"),
+
+        activeChatAvatar: document.getElementById("activeChatAvatar"),
+        activeChatInitials: document.getElementById("activeChatInitials"),
+        activePeerOnlineDot: document.getElementById("activePeerOnlineDot"),
+        activeChatTitle: document.getElementById("activeChatTitle"),
+        activeChatSubtitle: document.getElementById("activeChatSubtitle"),
+        chatHeaderDetailsBtn: document.getElementById("chatHeaderDetailsBtn"),
+        clearChatBtn: document.getElementById("clearChatBtn"),
+        messagesScroll: document.getElementById("messagesScroll"),
+        messageInput: document.getElementById("messageInput"),
+        sendMessageBtn: document.getElementById("sendMessageBtn"),
+
+        newChatModal: document.getElementById("newChatModal"),
+        directCountryCode: document.getElementById("directCountryCode"),
+        directPhoneInput: document.getElementById("directPhoneInput"),
+        directAliasInput: document.getElementById("directAliasInput"),
+        registeredUsersQuickList: document.getElementById("registeredUsersQuickList"),
+        newChatError: document.getElementById("newChatError"),
+        confirmNewChatBtn: document.getElementById("confirmNewChatBtn"),
+
+        newGroupModal: document.getElementById("newGroupModal"),
+        groupNameInput: document.getElementById("groupNameInput"),
+        groupExtraPhoneInput: document.getElementById("groupExtraPhoneInput"),
+        addGroupPhoneBtn: document.getElementById("addGroupPhoneBtn"),
+        groupMembersPicker: document.getElementById("groupMembersPicker"),
+        newGroupError: document.getElementById("newGroupError"),
+        createGroupSubmitBtn: document.getElementById("createGroupSubmitBtn"),
+
+        createStatusModal: document.getElementById("createStatusModal"),
+        statusTextInput: document.getElementById("statusTextInput"),
+        statusBgSelect: document.getElementById("statusBgSelect"),
+        publishStatusBtn: document.getElementById("publishStatusBtn"),
+
+        statusViewer: document.getElementById("statusViewer"),
+        statusBars: document.getElementById("statusBars"),
+        statusViewerAvatar: document.getElementById("statusViewerAvatar"),
+        statusViewerAuthor: document.getElementById("statusViewerAuthor"),
+        statusViewerTime: document.getElementById("statusViewerTime"),
+        deleteMyStatusBtn: document.getElementById("deleteMyStatusBtn"),
+        closeStatusViewerBtn: document.getElementById("closeStatusViewerBtn"),
+        statusViewerStage: document.getElementById("statusViewerStage"),
+        statusViewerText: document.getElementById("statusViewerText"),
+        prevStatusBtn: document.getElementById("prevStatusBtn"),
+        nextStatusBtn: document.getElementById("nextStatusBtn"),
+
+        toastEl: document.getElementById("toastEl")
+      };
+
+      // Helpers
+      function showToast(msg) {
+        el.toastEl.textContent = msg;
+        el.toastEl.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          el.toastEl.classList.remove("show");
+        }, 2500);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function initials(name) {
+        const clean = String(name || "").trim();
+        if (!clean) return "ت";
+        const parts = clean.split(/\s+/);
+        return parts.length > 1
+          ? (parts[0][0] + parts[1][0]).toUpperCase()
+          : clean.slice(0, 2).toUpperCase();
+      }
+
+      function normalizePhone(code, rawPhone) {
+        let digits = String(rawPhone || "").replace(/[^\d+]/g, "");
+        if (digits.startsWith("+")) {
+          return digits;
+        }
+        digits = digits.replace(/^0+/, "");
+        const prefix = String(code || "+963").replace(/[^\d+]/g, "");
+        return prefix.startsWith("+") ? `${prefix}${digits}` : `+${prefix}${digits}`;
+      }
+
+      function phoneToKey(e164) {
+        return String(e164 || "").replace(/[^\d]/g, "");
+      }
+
+      function formatTime(ts) {
+        if (!ts) return "";
+        const d = new Date(Number(ts));
+        if (Number.isNaN(d.getTime())) return "";
+        return d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+      }
+
+      function formatRelative(ts) {
+        if (!ts) return "";
+        const diffSec = Math.max(0, Math.floor((Date.now() - Number(ts)) / 1000));
+        if (diffSec < 60) return "الآن";
+        if (diffSec < 3600) return `منذ ${Math.floor(diffSec / 60)} د`;
+        if (diffSec < 86400) return `منذ ${Math.floor(diffSec / 3600)} س`;
+        return new Date(Number(ts)).toLocaleDateString("ar-EG");
+      }
+
+      function directChatIdFor(phoneA, phoneB) {
+        const sorted = [phoneToKey(phoneA), phoneToKey(phoneB)].sort();
+        return `dm_${sorted[0]}_${sorted[1]}`;
+      }
+
+      function getDisplayNameForPhone(phoneKey) {
+        if (!phoneKey) return "مستخدم";
+        if (state.currentUser && phoneKey === state.currentUser.phoneKey) {
+          return state.currentUser.name || "أنت";
+        }
+        const u = state.users[phoneKey];
+        return (u && u.name) || `+${phoneKey}`;
+      }
+
+      function getDirectPeerPhone(chat) {
+        if (!chat || chat.type !== "direct" || !state.currentUser) return null;
+        const members = Object.keys(chat.members || {});
+        return members.find((m) => m !== state.currentUser.phoneKey) || state.currentUser.phoneKey;
+      }
+
+      function getChatTitle(chat) {
+        if (!chat) return "محادثة";
+        if (chat.type === "group") {
+          return chat.name || "مجموعة بدون اسم";
+        }
+        return getDisplayNameForPhone(getDirectPeerPhone(chat));
+      }
+
+      function setAuthError(msg) {
+        el.authErrorText.textContent = msg || "";
+      }
+
+      // Firebase Initialization
+      function initFirebase() {
+        el.rtdbConfigBanner.innerHTML =
+          `قاعدة البيانات المتصلة: <strong class="selectable">${escapeHtml(FIREBASE_CONFIG.databaseURL)}</strong><br/>` +
+          `المشروع: <strong class="selectable">${escapeHtml(FIREBASE_CONFIG.projectId)}</strong> — تسجيل الدخول برقم الجوال عبر Firebase Phone Auth.`;
+
+        try {
+          if (!firebase.apps.length) {
+            app = firebase.initializeApp(FIREBASE_CONFIG);
+          } else {
+            app = firebase.app();
+          }
+          auth = app.auth();
+          db = app.database();
+
+          db.ref(".info/connected").on("value", (snap) => {
+            dbConnected = Boolean(snap.val());
+            updateConnectionBadge();
+          });
+
+          attachRealtimeListeners();
+          restoreSessionIfExists();
+        } catch (err) {
+          console.error("Firebase init error:", err);
+          setAuthError("تعذر تهيئة Firebase: " + (err && err.message ? err.message : ""));
+        }
+      }
+
+      function updateConnectionBadge() {
+        if (!el.dbConnectionBadge) return;
+        if (dbConnected) {
+          el.dbConnectionBadge.textContent = "متصل لحظياً";
+          el.dbConnectionBadge.classList.remove("offline");
+        } else {
+          el.dbConnectionBadge.textContent = "إعادة اتصال...";
+          el.dbConnectionBadge.classList.add("offline");
+        }
+      }
+
+      function attachRealtimeListeners() {
+        db.ref("users").on("value", (snap) => {
+          state.users = snap.val() || {};
+          renderAll();
+        });
+
+        db.ref("presence").on("value", (snap) => {
+          state.presence = snap.val() || {};
+          renderChatHeader();
+          renderSidebar();
+        });
+
+        db.ref("chats").on("value", (snap) => {
+          state.chats = snap.val() || {};
+          renderSidebar();
+          renderChatHeader();
+        });
+
+        db.ref("messages").on("value", (snap) => {
+          state.messages = snap.val() || {};
+          renderMessages();
+          renderSidebar();
+        });
+
+        db.ref("statuses").on("value", (snap) => {
+          state.statuses = snap.val() || {};
+          if (state.activeTab === "status") {
+            renderTabBody();
+          }
+        });
+      }
+
+      function restoreSessionIfExists() {
+        try {
+          const raw = localStorage.getItem(SESSION_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved && saved.phoneKey && saved.phoneE164) {
+            state.currentUser = saved;
+            enterApp();
+          }
+        } catch (_) {}
+      }
+
+      function saveSession(userObj) {
+        try {
+          localStorage.setItem(SESSION_KEY, JSON.stringify(userObj));
+        } catch (_) {}
+      }
+
+      function clearSession() {
+        try {
+          localStorage.removeItem(SESSION_KEY);
+        } catch (_) {}
+      }
+
+      function setupRecaptcha() {
+        if (!auth) return;
+        try {
+          if (!recaptchaVerifier) {
+            recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", {
+              size: "invisible"
+            });
+          }
+        } catch (err) {
+          console.warn("Recaptcha init note:", err);
+        }
+      }
+
+      async function handleSendOtp() {
+        setAuthError("");
+        const name = el.authNameInput.value.trim();
+        const phoneE164 = normalizePhone(el.authCountryCode.value, el.authPhoneInput.value);
+
+        if (!name) {
+          setAuthError("يرجى إدخال الاسم الظاهر أولاً.");
+          return;
+        }
+        if (!/^\+\d{7,15}$/.test(phoneE164)) {
+          setAuthError("يرجى إدخال رقم جوال صحيح مع رمز الدولة (مثال: +9639XXXXXXXX).");
+          return;
+        }
+
+        el.sendOtpBtn.disabled = true;
+        el.sendOtpBtn.textContent = "جاري إرسال الرمز...";
+
+        try {
+          setupRecaptcha();
+          confirmationResult = await auth.signInWithPhoneNumber(phoneE164, recaptchaVerifier);
+          el.authStepPhone.style.display = "none";
+          el.authStepOtp.style.display = "flex";
+          el.otpDispatchNotice.textContent =
+            `تم طلب إرسال رمز التحقق (OTP) إلى الرقم ${phoneE164}. أدخل الرمز المكون من 6 أرقام لإتمام الدخول.`;
+          showToast("تم إرسال رمز التحقق");
+        } catch (err) {
+          console.error("OTP send error:", err);
+          if (recaptchaVerifier && typeof recaptchaVerifier.clear === "function") {
+            try { recaptchaVerifier.clear(); } catch (_) {}
+            recaptchaVerifier = null;
+          }
+          const code = err && err.code ? err.code : "";
+          let friendly = err && err.message ? err.message : "تعذر إرسال رمز التحقق.";
+          if (code === "auth/invalid-phone-number") {
+            friendly = "صيغة رقم الجوال غير صالحة، تأكد من رمز الدولة والرقم.";
+          } else if (code === "auth/too-many-requests") {
+            friendly = "تم تجاوز حد المحاولات مؤقتاً، جرّب لاحقاً أو استخدم رقم اختبار مضافاً في Firebase.";
+          } else if (code === "auth/operation-not-allowed") {
+            friendly = "تسجيل الدخول بالهاتف (Phone) غير مفعّل في Firebase Authentication.";
+          } else if (code === "auth/unauthorized-domain") {
+            friendly = "نطاق الصفحة الحالية غير مضاف في Authorized domains داخل Firebase Authentication.";
+          }
+          setAuthError(friendly);
+        } finally {
+          el.sendOtpBtn.disabled = false;
+          el.sendOtpBtn.textContent = "إرسال رمز التحقق (OTP)";
+        }
+      }
+
+      async function handleVerifyOtp() {
+        setAuthError("");
+        const code = el.otpCodeInput.value.trim();
+        const name = el.authNameInput.value.trim() || "مستخدم";
+        const phoneE164 = normalizePhone(el.authCountryCode.value, el.authPhoneInput.value);
+        const phoneKey = phoneToKey(phoneE164);
+
+        if (!code || code.length < 4) {
+          setAuthError("يرجى إدخال رمز التحقق الصحيح.");
+          return;
+        }
+        if (!confirmationResult) {
+          setAuthError("انتهت جلسة التحقق، اضغط على إعادة إرسال الرمز.");
+          return;
+        }
+
+        el.verifyOtpBtn.disabled = true;
+        el.verifyOtpBtn.textContent = "جاري التحقق...";
+
+        try {
+          const cred = await confirmationResult.confirm(code);
+          const uid = cred && cred.user ? cred.user.uid : "";
+          const verifiedPhone = (cred && cred.user && cred.user.phoneNumber) || phoneE164;
+          const finalKey = phoneToKey(verifiedPhone);
+
+          const userProfile = {
+            phoneKey: finalKey,
+            phoneE164: verifiedPhone,
+            name: name,
+            about: "متاح عبر تواصل",
+            authUid: uid,
+            updatedAt: Date.now()
+          };
+
+          await db.ref(`users/${finalKey}`).update(userProfile);
+          state.currentUser = userProfile;
+          saveSession(userProfile);
+
+          el.otpCodeInput.value = "";
+          el.authStepOtp.style.display = "none";
+          el.authStepPhone.style.display = "flex";
+          enterApp();
+        } catch (err) {
+          console.error("OTP verify error:", err);
+          setAuthError("رمز التحقق غير صحيح أو منتهي الصلاحية.");
+        } finally {
+          el.verifyOtpBtn.disabled = false;
+          el.verifyOtpBtn.textContent = "تأكيد الرمز والدخول";
+        }
+      }
+
+      function enterApp() {
+        if (!state.currentUser) return;
+        el.authScreen.classList.add("hidden");
+        setPresence(true, "");
+        renderAll();
+      }
+
+      function setPresence(online, typingIn) {
+        if (!db || !state.currentUser) return;
+        const pRef = db.ref(`presence/${state.currentUser.phoneKey}`);
+        const payload = {
+          online: Boolean(online),
+          lastSeen: Date.now(),
+          typingIn: typingIn || ""
+        };
+        pRef.set(payload).catch(() => {});
+        if (online) {
+          pRef.onDisconnect().set({
+            online: false,
+            lastSeen: firebase.database.ServerValue.TIMESTAMP,
+            typingIn: ""
+          }).catch(() => {});
+        }
+      }
+
+      async function handleLogout() {
+        if (state.currentUser && db) {
+          try {
+            await db.ref(`presence/${state.currentUser.phoneKey}`).set({
+              online: false,
+              lastSeen: Date.now(),
+              typingIn: ""
+            });
+          } catch (_) {}
+        }
+        try {
+          if (auth) await auth.signOut();
+        } catch (_) {}
+        clearSession();
+        state.currentUser = null;
+        state.activeChatId = null;
+        el.activeChatView.style.display = "none";
+        el.chatPlaceholder.style.display = "flex";
+        el.authScreen.classList.remove("hidden");
+      }
+
+      // Direct Chat & Group Creation
+      async function openDirectChat(targetPhoneE164, aliasName) {
+        if (!state.currentUser) return;
+        const normalized = targetPhoneE164.startsWith("+")
+          ? targetPhoneE164
+          : normalizePhone(el.directCountryCode.value, targetPhoneE164);
+        const peerKey = phoneToKey(normalized);
+
+        if (!peerKey || peerKey.length < 7) {
+          el.newChatError.textContent = "يرجى إدخال رقم جوال صحيح.";
+          return;
+        }
+
+        el.newChatError.textContent = "";
+        if (!state.users[peerKey]) {
+          await db.ref(`users/${peerKey}`).update({
+            phoneKey: peerKey,
+            phoneE164: normalized,
+            name: (aliasName && aliasName.trim()) || normalized,
+            about: "مستخدم تواصل",
+            updatedAt: Date.now()
+          });
+        } else if (aliasName && aliasName.trim()) {
+          await db.ref(`users/${peerKey}/name`).set(aliasName.trim());
+        }
+
+        const chatId = directChatIdFor(state.currentUser.phoneKey, peerKey);
+        const chatRef = db.ref(`chats/${chatId}`);
+        const snap = await chatRef.once("value");
+
+        if (!snap.exists()) {
+          await chatRef.set({
+            id: chatId,
+            type: "direct",
+            name: "",
+            members: {
+              [state.currentUser.phoneKey]: true,
+              [peerKey]: true
+            },
+            createdBy: state.currentUser.phoneKey,
+            createdAt: Date.now(),
+            lastMessage: "",
+            lastMessageAt: Date.now(),
+            lastSender: ""
+          });
+        }
+
+        el.newChatModal.classList.remove("open");
+        el.directPhoneInput.value = "";
+        el.directAliasInput.value = "";
+        selectChat(chatId);
+      }
+
+      function renderNewChatModalList() {
+        const me = state.currentUser ? state.currentUser.phoneKey : "";
+        const others = Object.values(state.users || {}).filter((u) => u && u.phoneKey && u.phoneKey !== me);
+
+        if (!others.length) {
+          el.registeredUsersQuickList.innerHTML =
+            `<div style="font-size: 12px; color: var(--text-secondary); padding: 6px;">لا توجد حسابات أخرى مسجلة بعد — أدخل أي رقم جوال أعلاه لبدء محادثة.</div>`;
+          return;
+        }
+
+        el.registeredUsersQuickList.innerHTML = others
+          .map(
+            (u) => `
+          <div class="member-check-item" data-quick-phone="${escapeHtml(u.phoneE164 || ("+" + u.phoneKey))}">
+            <div class="member-check-left">
+              <div class="avatar sm">${escapeHtml(initials(u.name || u.phoneKey))}</div>
+              <div>
+                <div style="font-size: 13.5px; font-weight: 700;">${escapeHtml(u.name || u.phoneKey)}</div>
+                <div style="font-size: 11px; color: var(--text-secondary); direction: ltr; text-align: right;">${escapeHtml(u.phoneE164 || ("+" + u.phoneKey))}</div>
+              </div>
+            </div>
+            <span class="btn btn-secondary btn-sm">مراسلة</span>
+          </div>
+        `
+          )
+          .join("");
+
+        el.registeredUsersQuickList.querySelectorAll("[data-quick-phone]").forEach((row) => {
+          row.addEventListener("click", () => {
+            openDirectChat(row.getAttribute("data-quick-phone"), "");
+          });
+        });
+      }
+
+      let extraGroupPhones = [];
+
+      function renderGroupMembersPicker() {
+        const me = state.currentUser ? state.currentUser.phoneKey : "";
+        const items = [];
+
+        Object.values(state.users || {}).forEach((u) => {
+          if (u && u.phoneKey && u.phoneKey !== me) {
+            items.push({
+              key: u.phoneKey,
+              label: u.name || ("+" + u.phoneKey),
+              sub: u.phoneE164 || ("+" + u.phoneKey)
+            });
+          }
+        });
+
+        extraGroupPhones.forEach((p) => {
+          const k = phoneToKey(p);
+          if (k && k !== me && !items.some((x) => x.key === k)) {
+            items.push({ key: k, label: p, sub: p });
+          }
+        });
+
+        if (!items.length) {
+          el.groupMembersPicker.innerHTML =
+            `<div style="font-size: 12px; color: var(--text-secondary);">أضف أرقام جوال للأعضاء بالأعلى أو اختر من الحسابات المسجلة.</div>`;
+          return;
+        }
+
+        el.groupMembersPicker.innerHTML = items
+          .map(
+            (it) => `
+          <label class="member-check-item">
+            <div class="member-check-left">
+              <input type="checkbox" class="group-member-cb" value="${escapeHtml(it.key)}" />
+              <div>
+                <div style="font-size: 13px; font-weight: 700;">${escapeHtml(it.label)}</div>
+                <div style="font-size: 11px; color: var(--text-secondary); direction: ltr; text-align: right;">${escapeHtml(it.sub)}</div>
+              </div>
+            </div>
+          </label>
+        `
+          )
+          .join("");
+      }
+
+      async function handleCreateGroup() {
+        if (!state.currentUser) return;
+        const title = el.groupNameInput.value.trim();
+        if (!title) {
+          el.newGroupError.textContent = "يرجى كتابة اسم للمجموعة.";
+          return;
+        }
+
+        const checkedKeys = Array.from(el.groupMembersPicker.querySelectorAll(".group-member-cb:checked")).map(
+          (cb) => cb.value
+        );
+
+        const membersObj = { [state.currentUser.phoneKey]: true };
+        checkedKeys.forEach((k) => {
+          if (k) membersObj[k] = true;
+        });
+
+        if (Object.keys(membersObj).length < 2) {
+          el.newGroupError.textContent = "اختر عضواً واحداً على الأقل لإضافة المجموعة.";
+          return;
+        }
+
+        el.newGroupError.textContent = "";
+        const groupId = "grp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+
+        await db.ref(`chats/${groupId}`).set({
+          id: groupId,
+          type: "group",
+          name: title,
+          members: membersObj,
+          admins: { [state.currentUser.phoneKey]: true },
+          createdBy: state.currentUser.phoneKey,
+          createdAt: Date.now(),
+          lastMessage: "تم إنشاء المجموعة",
+          lastMessageAt: Date.now(),
+          lastSender: state.currentUser.phoneKey
+        });
+
+        el.newGroupModal.classList.remove("open");
+        el.groupNameInput.value = "";
+        extraGroupPhones = [];
+        switchTab("groups");
+        selectChat(groupId);
+      }
+
+      // Chat Selection & Messaging
+      function selectChat(chatId) {
+        state.activeChatId = chatId;
+        el.chatPlaceholder.style.display = "none";
+        el.activeChatView.style.display = "flex";
+
+        if (window.innerWidth <= 820) {
+          el.sidebar.classList.add("hidden-mobile");
+          el.chatStage.classList.add("active-mobile");
+        }
+
+        renderChatHeader();
+        renderMessages();
+        renderSidebar();
+      }
+
+      function renderChatHeader() {
+        const chat = state.chats[state.activeChatId];
+        if (!chat || !state.currentUser) return;
+
+        const title = getChatTitle(chat);
+        el.activeChatTitle.textContent = title;
+        el.activeChatInitials.textContent = initials(title);
+
+        if (chat.type === "group") {
+          el.activePeerOnlineDot.classList.remove("active");
+          const count = Object.keys(chat.members || {}).length;
+          const typingMembers = Object.entries(state.presence || {})
+            .filter(([k, p]) => k !== state.currentUser.phoneKey && p && p.typingIn === chat.id)
+            .map(([k]) => getDisplayNameForPhone(k));
+
+          if (typingMembers.length) {
+            el.activeChatSubtitle.textContent = `${typingMembers.join("، ")} يكتب الآن...`;
+            el.activeChatSubtitle.classList.add("typing");
+          } else {
+            el.activeChatSubtitle.textContent = `${count} أعضاء`;
+            el.activeChatSubtitle.classList.remove("typing");
+          }
+        } else {
+          const peerKey = getDirectPeerPhone(chat);
+          const p = state.presence[peerKey] || {};
+          el.activePeerOnlineDot.classList.toggle("active", Boolean(p.online));
+
+          if (p.typingIn === chat.id) {
+            el.activeChatSubtitle.textContent = "يكتب الآن...";
+            el.activeChatSubtitle.classList.add("typing");
+          } else if (p.online) {
+            el.activeChatSubtitle.textContent = "متصل الآن";
+            el.activeChatSubtitle.classList.remove("typing");
+          } else {
+            el.activeChatSubtitle.textContent = p.lastSeen ? `آخر ظهور ${formatRelative(p.lastSeen)}` : `+${peerKey}`;
+            el.activeChatSubtitle.classList.remove("typing");
+          }
+        }
+      }
+
+      function renderMessages() {
+        if (!state.activeChatId || !state.currentUser) return;
+        const chat = state.chats[state.activeChatId];
+        if (!chat) return;
+
+        const rawMsgs = state.messages[state.activeChatId] || {};
+        const list = Object.values(rawMsgs).sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
+
+        if (!list.length) {
+          el.messagesScroll.innerHTML =
+            `<div class="empty-state"><div class="empty-icon">💬</div><div>لا توجد رسائل بعد — ابدأ المحادثة الآن</div></div>`;
+          return;
+        }
+
+        el.messagesScroll.innerHTML = list
+          .map((m) => {
+            const isOut = m.sender === state.currentUser.phoneKey;
+            const rowClass = isOut ? "msg-row outgoing" : "msg-row incoming";
+            const senderLabel =
+              !isOut && chat.type === "group"
+                ? `<div class="msg-sender">${escapeHtml(m.senderName || getDisplayNameForPhone(m.sender))}</div>`
+                : "";
+            const ticks = isOut ? `<span class="msg-ticks">✓✓</span>` : "";
+
+            return `
+              <div class="${rowClass}">
+                <div class="msg-bubble selectable">
+                  ${senderLabel}
+                  <div>${escapeHtml(m.text)}</div>
+                  <div class="msg-meta">
+                    <span>${escapeHtml(formatTime(m.createdAt))}</span>
+                    ${ticks}
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        el.messagesScroll.scrollTop = el.messagesScroll.scrollHeight;
+      }
+
+      async function handleSendMessage() {
+        if (!state.activeChatId || !state.currentUser) return;
+        const text = el.messageInput.value.trim();
+        if (!text) return;
+
+        const chatId = state.activeChatId;
+        const msgId = "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        const now = Date.now();
+
+        el.messageInput.value = "";
+        el.messageInput.style.height = "auto";
+        setPresence(true, "");
+
+        const msgObj = {
+          id: msgId,
+          sender: state.currentUser.phoneKey,
+          senderName: state.currentUser.name,
+          text: text,
+          createdAt: now
+        };
+
+        await db.ref(`messages/${chatId}/${msgId}`).set(msgObj);
+        await db.ref(`chats/${chatId}`).update({
+          lastMessage: text,
+          lastMessageAt: now,
+          lastSender: state.currentUser.phoneKey
+        });
+      }
+
+      // Statuses
+      async function handlePublishStatus() {
+        if (!state.currentUser) return;
+        const text = el.statusTextInput.value.trim();
+        if (!text) {
+          showToast("اكتب نص الحالة أولاً");
+          return;
+        }
+
+        const statusId = "st_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        await db.ref(`statuses/${statusId}`).set({
+          id: statusId,
+          authorPhone: state.currentUser.phoneKey,
+          authorName: state.currentUser.name,
+          text: text,
+          bg: el.statusBgSelect.value,
+          createdAt: Date.now()
+        });
+
+        el.statusTextInput.value = "";
+        el.createStatusModal.classList.remove("open");
+        showToast("تم نشر الحالة");
+      }
+
+      function openStatusViewer(list, startIndex) {
+        if (!list || !list.length) return;
+        state.viewerQueue = list;
+        state.viewerIndex = Math.max(0, Math.min(startIndex || 0, list.length - 1));
+        el.statusViewer.classList.add("open");
+        renderStatusSlide();
+      }
+
+      function renderStatusSlide() {
+        const st = state.viewerQueue[state.viewerIndex];
+        if (!st) return;
+
+        el.statusBars.innerHTML = state.viewerQueue
+          .map((_, i) => {
+            const pct = i < state.viewerIndex ? "100%" : i === state.viewerIndex ? "100%" : "0%";
+            return `<div class="status-bar-track"><div class="status-bar-fill" style="width:${pct};"></div></div>`;
+          })
+          .join("");
+
+        el.statusViewerAvatar.textContent = initials(st.authorName || st.authorPhone);
+        el.statusViewerAuthor.textContent = st.authorName || getDisplayNameForPhone(st.authorPhone);
+        el.statusViewerTime.textContent = formatRelative(st.createdAt);
+        el.statusViewerStage.style.background = st.bg || "linear-gradient(135deg, #00a884, #064e3b)";
+        el.statusViewerText.textContent = st.text || "";
+
+        const isMine = state.currentUser && st.authorPhone === state.currentUser.phoneKey;
+        el.deleteMyStatusBtn.style.display = isMine ? "inline-flex" : "none";
+        el.deleteMyStatusBtn.onclick = async () => {
+          await db.ref(`statuses/${st.id}`).remove();
+          el.statusViewer.classList.remove("open");
+          showToast("تم حذف الحالة");
+        };
+      }
+
+      // Rendering Sidebar & Tabs
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll(".nav-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
+        });
+        el.searchBarWrap.style.display = tabName === "settings" ? "none" : "block";
+        renderTabBody();
+      }
+
+      function renderSidebar() {
+        if (!state.currentUser) return;
+
+        el.myHeaderName.textContent = state.currentUser.name || "مستخدم";
+        el.myHeaderPhone.textContent = state.currentUser.phoneE164 || ("+" + state.currentUser.phoneKey);
+        el.myHeaderInitials.textContent = initials(state.currentUser.name);
+
+        renderTabBody();
+      }
+
+      function renderTabBody() {
+        if (!state.currentUser) return;
+
+        if (state.activeTab === "chats") {
+          renderChatsList("direct");
+        } else if (state.activeTab === "groups") {
+          renderChatsList("group");
+        } else if (state.activeTab === "status") {
+          renderStatusTab();
+        } else if (state.activeTab === "settings") {
+          renderSettingsTab();
+        }
+      }
+
+      function renderChatsList(filterType) {
+        const me = state.currentUser.phoneKey;
+        const q = (state.searchQuery || "").trim().toLowerCase();
+
+        const myChats = Object.values(state.chats || {})
+          .filter((c) => c && c.members && c.members[me])
+          .filter((c) => (filterType === "group" ? c.type === "group" : c.type !== "group"))
+          .filter((c) => {
+            if (!q) return true;
+            const title = getChatTitle(c).toLowerCase();
+            const lastMsg = String(c.lastMessage || "").toLowerCase();
+            const peer = getDirectPeerPhone(c) || "";
+            return title.includes(q) || lastMsg.includes(q) || peer.includes(q);
+          })
+          .sort((a, b) => Number(b.lastMessageAt || b.createdAt || 0) - Number(a.lastMessageAt || a.createdAt || 0));
+
+        if (!myChats.length) {
+          const isGroup = filterType === "group";
+          el.tabBody.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">${isGroup ? "👥" : "💬"}</div>
+              <div>${isGroup ? "لا توجد مجموعات بعد" : "لا توجد محادثات بعد"}</div>
+              <button class="btn btn-primary btn-sm" id="emptyActionBtn" type="button">
+                ${isGroup ? "إنشاء مجموعة جديدة" : "بدء محادثة جديدة"}
+              </button>
+            </div>
+          `;
+          const actionBtn = document.getElementById("emptyActionBtn");
+          if (actionBtn) {
+            actionBtn.addEventListener("click", () => {
+              if (isGroup) {
+                renderGroupMembersPicker();
+                el.newGroupModal.classList.add("open");
+              } else {
+                renderNewChatModalList();
+                el.newChatModal.classList.add("open");
+              }
+            });
+          }
+          return;
+        }
+
+        el.tabBody.innerHTML = myChats
+          .map((c) => {
+            const title = getChatTitle(c);
+            const activeClass = c.id === state.activeChatId ? "active" : "";
+            const peerKey = c.type === "direct" ? getDirectPeerPhone(c) : null;
+            const isOnline = peerKey && state.presence[peerKey] && state.presence[peerKey].online;
+            const timeStr = formatTime(c.lastMessageAt || c.createdAt);
+            const preview = c.lastMessage || (c.type === "group" ? "مجموعة جديدة" : "اضغط لبدء المراسلة");
+
+            return `
+              <div class="chat-item ${activeClass}" data-open-chat="${escapeHtml(c.id)}">
+                <div class="avatar">
+                  <span>${escapeHtml(c.type === "group" ? "👥" : initials(title))}</span>
+                  <span class="online-dot ${isOnline ? "active" : ""}"></span>
+                </div>
+                <div class="chat-item-main">
+                  <div class="chat-item-top">
+                    <span class="chat-title">${escapeHtml(title)}</span>
+                    <span class="chat-time">${escapeHtml(timeStr)}</span>
+                  </div>
+                  <div class="chat-item-bottom">
+                    <span class="chat-preview">${escapeHtml(preview)}</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        el.tabBody.querySelectorAll("[data-open-chat]").forEach((item) => {
+          item.addEventListener("click", () => {
+            selectChat(item.getAttribute("data-open-chat"));
+          });
+        });
+      }
+
+      function renderStatusTab() {
+        const dayMs = 24 * 60 * 60 * 1000;
+        const recentStatuses = Object.values(state.statuses || {})
+          .filter((s) => s && Date.now() - Number(s.createdAt || 0) < dayMs)
+          .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+
+        const myList = recentStatuses.filter((s) => s.authorPhone === state.currentUser.phoneKey);
+        const othersList = recentStatuses.filter((s) => s.authorPhone !== state.currentUser.phoneKey);
+
+        let html = `
+          <div class="status-create-card">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <div>
+                <div style="font-size: 14px; font-weight: 800;">حالتي</div>
+                <div style="font-size: 12px; color: var(--text-secondary);">
+                  ${myList.length ? `${myList.length} حالة منشورة اليوم` : "شارك تحديثاً مع جهات اتصالك"}
+                </div>
+              </div>
+              <button id="openCreateStatusBtn" class="btn btn-primary btn-sm" type="button">+ حالة جديدة</button>
+            </div>
+            ${
+              myList.length
+                ? `<div class="chat-item" style="padding: 8px 0 0; border: none;" id="viewMyStatusesRow">
+                    <div class="avatar status-ring">${escapeHtml(initials(state.currentUser.name))}</div>
+                    <div class="chat-item-main">
+                      <div class="chat-title">عرض حالاتي (${myList.length})</div>
+                      <div class="chat-preview">${escapeHtml(formatRelative(myList[0].createdAt))}</div>
+                    </div>
+                  </div>`
+                : ""
+            }
+          </div>
+          <div class="list-section-title"><span>حالات الآخرين</span></div>
+        `;
+
+        if (!othersList.length) {
+          html += `<div class="empty-state"><div class="empty-icon">⭕</div><div>لا توجد حالات منشورة حالياً</div></div>`;
+        } else {
+          html += othersList
+            .map(
+              (s, idx) => `
+            <div class="chat-item" data-status-idx="${idx}">
+              <div class="avatar status-ring">${escapeHtml(initials(s.authorName || s.authorPhone))}</div>
+              <div class="chat-item-main">
+                <div class="chat-item-top">
+                  <span class="chat-title">${escapeHtml(s.authorName || getDisplayNameForPhone(s.authorPhone))}</span>
+                  <span class="chat-time">${escapeHtml(formatRelative(s.createdAt))}</span>
+                </div>
+                <div class="chat-preview">${escapeHtml(s.text)}</div>
+              </div>
+            </div>
+          `
+            )
+            .join("");
+        }
+
+        el.tabBody.innerHTML = html;
+
+        const createBtn = document.getElementById("openCreateStatusBtn");
+        if (createBtn) {
+          createBtn.addEventListener("click", () => el.createStatusModal.classList.add("open"));
+        }
+        const myRow = document.getElementById("viewMyStatusesRow");
+        if (myRow) {
+          myRow.addEventListener("click", () => openStatusViewer(myList, 0));
+        }
+        el.tabBody.querySelectorAll("[data-status-idx]").forEach((row) => {
+          row.addEventListener("click", () => {
+            const idx = Number(row.getAttribute("data-status-idx"));
+            openStatusViewer(othersList, idx);
+          });
+        });
+      }
+
+      function renderSettingsTab() {
+        const u = state.currentUser;
+        el.tabBody.innerHTML = `
+          <div style="padding: 16px; display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: flex; align-items: center; gap: 12px; background: var(--bg-panel-elevated); padding: 14px; border-radius: var(--radius-md);">
+              <div class="avatar lg">${escapeHtml(initials(u.name))}</div>
+              <div>
+                <div style="font-size: 16px; font-weight: 800;">${escapeHtml(u.name)}</div>
+                <div style="font-size: 12.5px; color: var(--text-secondary); direction: ltr; text-align: right;">${escapeHtml(u.phoneE164 || ("+" + u.phoneKey))}</div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="settingsNameInput">تعديل الاسم الظاهر</label>
+              <input id="settingsNameInput" class="input-control" type="text" value="${escapeHtml(u.name)}" />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="settingsAboutInput">النبذة التعريفية</label>
+              <input id="settingsAboutInput" class="input-control" type="text" value="${escapeHtml(u.about || "متاح عبر تواصل")}" />
+            </div>
+
+            <button id="saveProfileSettingsBtn" class="btn btn-primary" type="button">حفظ التعديلات</button>
+
+            <div class="info-banner selectable">
+              <strong>Firebase Realtime Database:</strong><br/>
+              ${escapeHtml(FIREBASE_CONFIG.databaseURL)}
+            </div>
+
+            <button id="settingsLogoutBtn" class="btn btn-danger" type="button">تسجيل الخروج</button>
+          </div>
+        `;
+
+        document.getElementById("saveProfileSettingsBtn").addEventListener("click", async () => {
+          const newName = document.getElementById("settingsNameInput").value.trim() || u.name;
+          const newAbout = document.getElementById("settingsAboutInput").value.trim() || "متاح عبر تواصل";
+          await db.ref(`users/${u.phoneKey}`).update({
+            name: newName,
+            about: newAbout,
+            updatedAt: Date.now()
+          });
+          state.currentUser.name = newName;
+          state.currentUser.about = newAbout;
+          saveSession(state.currentUser);
+          renderAll();
+          showToast("تم حفظ بيانات الملف الشخصي");
+        });
+
+        document.getElementById("settingsLogoutBtn").addEventListener("click", handleLogout);
+      }
+
+      function renderAll() {
+        renderSidebar();
+        renderChatHeader();
+        renderMessages();
+      }
+
+      // Event Listeners
+      function bindEvents() {
+        el.sendOtpBtn.addEventListener("click", handleSendOtp);
+        el.verifyOtpBtn.addEventListener("click", handleVerifyOtp);
+        el.resendOtpBtn.addEventListener("click", handleSendOtp);
+        el.changePhoneBtn.addEventListener("click", () => {
+          setAuthError("");
+          el.authStepOtp.style.display = "none";
+          el.authStepPhone.style.display = "flex";
+        });
+
+        document.querySelectorAll(".nav-tab").forEach((btn) => {
+          btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+        });
+
+        el.globalSearchInput.addEventListener("input", (e) => {
+          state.searchQuery = e.target.value || "";
+          renderTabBody();
+        });
+
+        const openNewChat = () => {
+          el.newChatError.textContent = "";
+          renderNewChatModalList();
+          el.newChatModal.classList.add("open");
+        };
+
+        el.newChatModalBtn.addEventListener("click", openNewChat);
+        el.placeholderStartChatBtn.addEventListener("click", openNewChat);
+
+        el.confirmNewChatBtn.addEventListener("click", () => {
+          openDirectChat(el.directPhoneInput.value, el.directAliasInput.value);
+        });
+
+        el.newGroupModalBtn.addEventListener("click", () => {
+          el.newGroupError.textContent = "";
+          extraGroupPhones = [];
+          renderGroupMembersPicker();
+          el.newGroupModal.classList.add("open");
+        });
+
+        el.addGroupPhoneBtn.addEventListener("click", () => {
+          const raw = el.groupExtraPhoneInput.value.trim();
+          const norm = raw.startsWith("+") ? raw : normalizePhone(el.authCountryCode.value, raw);
+          if (!/^\+\d{7,15}$/.test(norm)) {
+            el.newGroupError.textContent = "أدخل رقم جوال صحيح مع رمز الدولة.";
+            return;
+          }
+          el.newGroupError.textContent = "";
+          if (!extraGroupPhones.includes(norm)) {
+            extraGroupPhones.push(norm);
+          }
+          el.groupExtraPhoneInput.value = "";
+          renderGroupMembersPicker();
+        });
+
+        el.createGroupSubmitBtn.addEventListener("click", handleCreateGroup);
+        el.publishStatusBtn.addEventListener("click", handlePublishStatus);
+        el.logoutBtn.addEventListener("click", handleLogout);
+        el.currentUserProfileBtn.addEventListener("click", () => switchTab("settings"));
+
+        el.backToListBtn.addEventListener("click", () => {
+          el.chatStage.classList.remove("active-mobile");
+          el.sidebar.classList.remove("hidden-mobile");
+        });
+
+        el.sendMessageBtn.addEventListener("click", handleSendMessage);
+        el.messageInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            handleSendMessage();
+          }
+        });
+
+        el.messageInput.addEventListener("input", () => {
+          el.messageInput.style.height = "auto";
+          el.messageInput.style.height = Math.min(el.messageInput.scrollHeight, 120) + "px";
+          if (state.activeChatId && state.currentUser) {
+            setPresence(true, el.messageInput.value.trim() ? state.activeChatId : "");
+          }
+        });
+
+        el.clearChatBtn.addEventListener("click", async () => {
+          if (!state.activeChatId) return;
+          await db.ref(`messages/${state.activeChatId}`).remove();
+          await db.ref(`chats/${state.activeChatId}`).update({ lastMessage: "" });
+          showToast("تم مسح الرسائل");
+        });
+
+        el.closeStatusViewerBtn.addEventListener("click", () => {
+          el.statusViewer.classList.remove("open");
+        });
+        el.prevStatusBtn.addEventListener("click", () => {
+          if (state.viewerIndex > 0) {
+            state.viewerIndex -= 1;
+            renderStatusSlide();
+          } else {
+            el.statusViewer.classList.remove("open");
+          }
+        });
+        el.nextStatusBtn.addEventListener("click", () => {
+          if (state.viewerIndex < state.viewerQueue.length - 1) {
+            state.viewerIndex += 1;
+            renderStatusSlide();
+          } else {
+            el.statusViewer.classList.remove("open");
+          }
+        });
+
+        document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const modalId = btn.getAttribute("data-close-modal");
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.remove("open");
+          });
+        });
+
+        window.addEventListener("beforeunload", () => {
+          if (state.currentUser) {
+            setPresence(false, "");
+          }
+        });
+      }
+
+      bindEvents();
+      initFirebase();
+    })();
+  </script>
+</body>
+</html>
