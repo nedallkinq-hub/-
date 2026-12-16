@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تواصل — Tawasol</title>
+  <style>
+    :root {
+      --bg: #0b1416;
+      --card: #122124;
+      --card-2: #172a2e;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f7f7;
+      --muted: #9bb0b3;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --danger: #f87171;
+      --bubble-me: #0f5132;
+      --bubble-other: #1b3136;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #13292d 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #062017;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .info-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 16px;
+      word-break: break-word;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #dce7e8;
+    }
+
+    input {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .phone-row {
+      display: flex;
+      gap: 8px;
+      direction: ltr;
+    }
+
+    .code-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .phone-row input {
+      text-align: left;
+      direction: ltr;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #052017;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 20px;
+      text-align: center;
+    }
+
+    .status-error {
+      color: var(--danger);
+    }
+
+    .status-info {
+      color: #6ee7b7;
+    }
+
+    #recaptcha-wrapper {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .otp-section,
+    .chat-section {
+      display: none;
+    }
+
+    .chat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .chat-user-info {
+      font-size: 13px;
+    }
+
+    .chat-user-phone {
+      font-size: 11px;
+      color: var(--muted);
+      direction: ltr;
+      text-align: right;
+    }
+
+    .logout-btn {
+      background: rgba(248, 113, 113, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .messages-box {
+      height: 340px;
+      overflow-y: auto;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      word-wrap: break-word;
+    }
+
+    .msg-me {
+      align-self: flex-start;
+      background: var(--bubble-me);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .msg-other {
+      align-self: flex-end;
+      background: var(--bubble-other);
+      border: 1px solid var(--border);
+    }
+
+    .msg-meta {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .send-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .send-row input {
+      flex: 1;
+    }
+
+    .send-row button {
+      width: auto;
+      padding: 0 18px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #052017;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+    }
+
+    .reload-fab {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #1d353a;
+      color: #fff;
+      border: 1px solid var(--border);
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+  </style>
+
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="brand-header">
+      <div class="brand-logo">ت</div>
+      <div>
+        <div class="brand-title">تواصل — Tawasol</div>
+        <div class="brand-sub">مراسلات فورية برقم الجوال عبر Firebase</div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      قاعدة البيانات المتصلة: https://tawasol-chat-ea419-default-rtdb.firebaseio.com<br />
+      المشروع: tawasol-chat-ea419 — تسجيل الدخول برقم الجوال عبر Firebase Phone Auth.
+    </div>
+
+    <!-- قسم تسجيل الدخول -->
+    <div id="authSection">
+      <div class="field-group">
+        <label for="displayNameInput">الاسم الظاهر</label>
+        <input id="displayNameInput" type="text" placeholder="اكتب اسمك الظاهر" value="نضال" />
+      </div>
+
+      <div class="field-group">
+        <label for="phoneInput">رقم الجوال</label>
+        <div class="phone-row">
+          <div class="code-box">🇸🇾 +963</div>
+          <input id="phoneInput" type="tel" inputmode="tel" placeholder="0962170974" value="0962170974" />
+        </div>
+      </div>
+
+      <button id="sendOtpBtn" class="btn btn-primary" type="button">
+        إرسال رمز التحقق (OTP)
+      </button>
+
+      <div id="recaptcha-wrapper">
+        <div id="recaptcha-container"></div>
+      </div>
+
+      <div id="statusMsg" class="status-msg"></div>
+    </div>
+
+    <!-- قسم إدخال رمز OTP -->
+    <div id="otpSection" class="otp-section">
+      <div class="field-group">
+        <label for="otpInput">أدخل رمز التحقق المكوّن من 6 أرقام</label>
+        <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="123456" />
+      </div>
+
+      <button id="verifyOtpBtn" class="btn btn-primary" type="button">
+        تأكيد الرمز والدخول
+      </button>
+
+      <button id="backToPhoneBtn" class="btn btn-secondary" type="button">
+        تغيير رقم الجوال
+      </button>
+
+      <div id="otpStatusMsg" class="status-msg"></div>
+    </div>
+
+    <!-- قسم المحادثة -->
+    <div id="chatSection" class="chat-section">
+      <div class="chat-top">
+        <div class="chat-user-info">
+          <div id="currentUserName" style="font-weight: 800;"></div>
+          <div id="currentUserPhone" class="chat-user-phone"></div>
+        </div>
+        <button id="logoutBtn" class="logout-btn" type="button">خروج</button>
+      </div>
+
+      <div id="messagesBox" class="messages-box"></div>
+
+      <div class="send-row">
+        <input id="messageInput" type="text" placeholder="اكتب رسالتك..." />
+        <button id="sendMsgBtn" type="button">إرسال</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="reload-fab" type="button" title="إعادة تحميل الصفحة" onclick="location.reload()">↻</button>
+
+  <script>
+    const DEFAULT_USER_NAME = "نضال";
+    const DEFAULT_USER_PHONE = "0962170974";
+
+    // ضع هنا مفتاح apiKey الكامل الحقيقي من إعدادات المشروع في Firebase (يبدأ بـ AIzaSy... وبدون نقاط اختصار)
+    const firebaseConfig = {
+      apiKey: "PUT_YOUR_FULL_FIREBASE_API_KEY_HERE",
+      authDomain: "tawasol-chat-ea419.firebaseapp.com",
+      databaseURL: "https://tawasol-chat-ea419-default-rtdb.firebaseio.com",
+      projectId: "tawasol-chat-ea419",
+      storageBucket: "tawasol-chat-ea419.appspot.com",
+      messagingSenderId: "138632141595",
+      appId: "1:138632141595:web:a323935465864317c051be"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    auth.languageCode = "ar";
+
+    const authSection = document.getElementById("authSection");
+    const otpSection = document.getElementById("otpSection");
+    const chatSection = document.getElementById("chatSection");
+    const displayNameInput = document.getElementById("displayNameInput");
+    const phoneInput = document.getElementById("phoneInput");
+    const sendOtpBtn = document.getElementById("sendOtpBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const otpInput = document.getElementById("otpInput");
+    const verifyOtpBtn = document.getElementById("verifyOtpBtn");
+    const backToPhoneBtn = document.getElementById("backToPhoneBtn");
+    const otpStatusMsg = document.getElementById("otpStatusMsg");
+    const currentUserName = document.getElementById("currentUserName");
+    const currentUserPhone = document.getElementById("currentUserPhone");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const messagesBox = document.getElementById("messagesBox");
+    const messageInput = document.getElementById("messageInput");
+    const sendMsgBtn = document.getElementById("sendMsgBtn");
+
+    let confirmationResult = null;
+    let messagesRef = null;
+
+    // تحويل الأرقام العربية الشرقية (٠٩٦٢١٧٠٩٧٤) إلى إنجليزية (0962170974)
+    function toWesternDigits(str) {
+      return (str || "").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632));
+    }
+
+    // تعبئة البيانات الافتراضية الخاصة بك عند فتح الصفحة
+    displayNameInput.value = localStorage.getItem("tawasol_display_name") || DEFAULT_USER_NAME;
+    phoneInput.value = toWesternDigits(localStorage.getItem("tawasol_raw_phone") || DEFAULT_USER_PHONE);
+
+    function setStatus(el, text, type = "info") {
+      el.textContent = text || "";
+      el.className = "status-msg " + (type === "error" ? "status-error" : "status-info");
+    }
+
+    function normalizeSyrianPhone(rawValue) {
+      let cleaned = toWesternDigits(rawValue || "").trim().replace(/[\s\-()]/g, "");
+
+      if (!cleaned) {
+        cleaned = DEFAULT_USER_PHONE;
+      }
+
+      if (cleaned.startsWith("00")) {
+        cleaned = "+" + cleaned.slice(2);
+      }
+
+      if (cleaned.startsWith("+963")) {
+        const localPart = cleaned.slice(4).replace(/^0+/, "");
+        return "+963" + localPart;
+      }
+
+      if (cleaned.startsWith("963")) {
+        const localPart = cleaned.slice(3).replace(/^0+/, "");
+        return "+963" + localPart;
+      }
+
+      const localWithoutZero = cleaned.replace(/^0+/, "");
+      return "+963" + localWithoutZero;
+    }
+
+    function ensureRecaptchaVerifier() {
+      const container = document.getElementById("recaptcha-container");
+
+      if (!window.recaptchaVerifier) {
+        container.innerHTML = "";
+        window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", {
+          size: "invisible",
+          callback: () => {},
+          "expired-callback": () => {
+            resetRecaptcha();
+          }
+        });
+      }
+
+      return window.recaptchaVerifier;
+    }
+
+    function resetRecaptcha() {
+      try {
+        if (window.recaptchaVerifier && typeof window.recaptchaVerifier.clear === "function") {
+          window.recaptchaVerifier.clear();
+        }
+      } catch (_) {}
+      window.recaptchaVerifier = null;
+      const container = document.getElementById("recaptcha-container");
+      if (container) container.innerHTML = "";
+    }
+
+    sendOtpBtn.addEventListener("click", async () => {
+      const nameVal = (displayNameInput.value.trim() || DEFAULT_USER_NAME).trim();
+      const rawPhoneVal = toWesternDigits(phoneInput.value.trim() || DEFAULT_USER_PHONE);
+      const formattedPhone = normalizeSyrianPhone(rawPhoneVal);
+
+      if (!/^\+963\d{8,9}$/.test(formattedPhone)) {
+        setStatus(statusMsg, "صيغة رقم الجوال غير صحيحة. مثال: 0962170974", "error");
+        return;
+      }
+
+      displayNameInput.value = nameVal;
+      phoneInput.value = formattedPhone;
+      localStorage.setItem("tawasol_display_name", nameVal);
+      localStorage.setItem("tawasol_raw_phone", rawPhoneVal);
+
+      sendOtpBtn.disabled = true;
+      sendOtpBtn.textContent = "جاري إرسال الرمز...";
+      setStatus(statusMsg, "جاري التحقق وإرسال رمز التحقق إلى " + formattedPhone + "...", "info");
+
+      try {
+        const verifier = ensureRecaptchaVerifier();
+        confirmationResult = await auth.signInWithPhoneNumber(formattedPhone, verifier);
+
+        authSection.style.display = "none";
+        otpSection.style.display = "block";
+        setStatus(otpStatusMsg, "تم إرسال الرمز إلى " + formattedPhone, "info");
+      } catch (error) {
+        console.error("OTP Error:", error);
+        resetRecaptcha();
+
+        let friendlyMessage = error.message || "حدث خطأ أثناء إرسال الرمز.";
+        if (error.code === "auth/operation-not-allowed") {
+          friendlyMessage = "تسجيل الدخول بالهاتف (Phone) غير مفعّل في Firebase Authentication.";
+        } else if (error.code === "auth/invalid-phone-number") {
+          friendlyMessage = "رقم الجوال غير صالح: " + formattedPhone;
+        } else if (error.code === "auth/api-key-not-valid") {
+          friendlyMessage = "مفتاح apiKey في الكود غير صحيح؛ الصق المفتاح الكامل من إعدادات المشروع في Firebase.";
+        } else if (error.code === "auth/too-many-requests") {
+          friendlyMessage = "تم تجاوز حد المحاولات أو حصة الرسائل اليومية في Firebase.";
+        }
+
+        setStatus(statusMsg, friendlyMessage, "error");
+      } finally {
+        sendOtpBtn.disabled = false;
+        sendOtpBtn.textContent = "إرسال رمز التحقق (OTP)";
+      }
+    });
+
+    verifyOtpBtn.addEventListener("click", async () => {
+      const code = toWesternDigits(otpInput.value.trim());
+      if (!code || code.length < 4) {
+        setStatus(otpStatusMsg, "أدخل رمز التحقق الصحيح.", "error");
+        return;
+      }
+
+      if (!confirmationResult) {
+        setStatus(otpStatusMsg, "انتهت الجلسة، ارجع وأرسل رمزاً جديداً.", "error");
+        return;
+      }
+
+      verifyOtpBtn.disabled = true;
+      verifyOtpBtn.textContent = "جاري التحقق...";
+      setStatus(otpStatusMsg, "", "info");
+
+      try {
+        const result = await confirmationResult.confirm(code);
+        const user = result.user;
+        const chosenName = (localStorage.getItem("tawasol_display_name") || displayNameInput.value.trim() || DEFAULT_USER_NAME).trim();
+
+        if (chosenName && user.displayName !== chosenName) {
+          await user.updateProfile({ displayName: chosenName });
+        }
+
+        await db.ref("users/" + user.uid).set({
+          uid: user.uid,
+          name: chosenName,
+          phone: user.phoneNumber || "",
+          lastSeen: Date.now()
+        });
+      } catch (error) {
+        console.error("Verify Error:", error);
+        setStatus(otpStatusMsg, "رمز التحقق غير صحيح أو منتهي الصلاحية.", "error");
+      } finally {
+        verifyOtpBtn.disabled = false;
+        verifyOtpBtn.textContent = "تأكيد الرمز والدخول";
+      }
+    });
+
+    backToPhoneBtn.addEventListener("click", () => {
+      otpSection.style.display = "none";
+      authSection.style.display = "block";
+      otpInput.value = "";
+      setStatus(otpStatusMsg, "", "info");
+      setStatus(statusMsg, "", "info");
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      if (messagesRef) {
+        messagesRef.off();
+        messagesRef = null;
+      }
+      await auth.signOut();
+    });
+
+    function startChatListener(user) {
+      const displayName = user.displayName || localStorage.getItem("tawasol_display_name") || DEFAULT_USER_NAME;
+      currentUserName.textContent = displayName;
+      currentUserPhone.textContent = user.phoneNumber || "";
+
+      if (messagesRef) {
+        messagesRef.off();
+      }
+
+      messagesRef = db.ref("messages").limitToLast(100);
+      messagesBox.innerHTML = "";
+
+      messagesRef.on("child_added", (snapshot) => {
+        const msg = snapshot.val();
+        if (!msg) return;
+
+        const isMe = msg.senderUid === user.uid;
+        const item = document.createElement("div");
+        item.className = "msg " + (isMe ? "msg-me" : "msg-other");
+
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        const timeStr = msg.timestamp
+          ? new Date(msg.timestamp).toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit" })
+          : "";
+        meta.textContent = `${msg.senderName || DEFAULT_USER_NAME} • ${timeStr}`;
+
+        const body = document.createElement("div");
+        body.textContent = msg.text || "";
+
+        item.appendChild(meta);
+        item.appendChild(body);
+        messagesBox.appendChild(item);
+        messagesBox.scrollTop = messagesBox.scrollHeight;
+      });
+    }
+
+    async function sendMessage() {
+      const user = auth.currentUser;
+      const text = messageInput.value.trim();
+      if (!user || !text) return;
+
+      messageInput.value = "";
+      await db.ref("messages").push({
+        senderUid: user.uid,
+        senderName: user.displayName || localStorage.getItem("tawasol_display_name") || DEFAULT_USER_NAME,
+        senderPhone: user.phoneNumber || "",
+        text: text,
+        timestamp: firebase.database.ServerValue.TIMESTAMP
+      });
+    }
+
+    sendMsgBtn.addEventListener("click", sendMessage);
+    messageInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        sendMessage();
+      }
+    });
+
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        authSection.style.display = "none";
+        otpSection.style.display = "none";
+        chatSection.style.display = "block";
+        startChatListener(user);
+      } else {
+        chatSection.style.display = "none";
+        otpSection.style.display = "none";
+        authSection.style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>
