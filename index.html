@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ar" dir="rtl" translate="no">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="google" content="notranslate" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>تواصل شات</title>
+  </head>
+  <body>
+    <div id="messages"></div>
+    <input id="msgInput" placeholder="اكتب رسالة..." />
+    <button id="sendBtn">إرسال</button>
+
+    <script type="module">
+      import { sendMessage, listenToMessages } from "./firebase.js";
+
+      const roomId = "general";
+      const listEl = document.getElementById("messages");
+      const inputEl = document.getElementById("msgInput");
+      const btnEl = document.getElementById("sendBtn");
+
+      listenToMessages(roomId, (messages) => {
+        listEl.innerHTML = messages
+          .map((m) => `<p><b>${m.senderName || "مستخدم"}:</b> ${m.text || ""}</p>`)
+          .join("");
+      });
+
+      btnEl.addEventListener("click", async () => {
+        await sendMessage(roomId, {
+          senderId: "user-1",
+          senderName: "أنا",
+          text: inputEl.value,
+        });
+        inputEl.value = "";
+      });
+    </script>
+  </body>
+</html>
