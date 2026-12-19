@@ -1,0 +1,62 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-analytics.js";
+import {
+  getDatabase,
+  ref,
+  push,
+  set,
+  onValue,
+  serverTimestamp,
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBDqzq9sWM2ZqvK8V1JhLQiBHPp12QjyTc",
+  authDomain: "tawasol-chat-ea419.firebaseapp.com",
+  databaseURL: "https://tawasol-chat-ea419-default-rtdb.firebaseio.com",
+  projectId: "tawasol-chat-ea419",
+  storageBucket: "tawasol-chat-ea419.firebasestorage.app",
+  messagingSenderId: "138632141595",
+  appId: "1:138632141595:web:a323935465864317c051be",
+  measurementId: "G-5KF60LTEYV",
+};
+
+const app = initializeApp(firebaseConfig);
+if (location.protocol !== "file:") {
+  getAnalytics(app);
+}
+
+export const db = getDatabase(app, firebaseConfig.databaseURL);
+
+export async function sendMessage(roomId, { senderId, senderName, text }) {
+  const cleanText = text.trim();
+  if (!cleanText) return;
+
+  const messagesRef = ref(db, `rooms/${roomId}/messages`);
+  const newMessageRef = push(messagesRef);
+
+  await set(newMessageRef, {
+    senderId,
+    senderName,
+    text: cleanText,
+    createdAt: serverTimestamp(),
+  });
+}
+
+export function listenToMessages(roomId, onUpdate, onError) {
+  const messagesRef = ref(db, `rooms/${roomId}/messages`);
+
+  return onValue(
+    messagesRef,
+    (snapshot) => {
+      const raw = snapshot.val() || {};
+      const messages = Object.entries(raw).map(([id, msg]) => ({
+        id,
+        ...msg,
+      }));
+      onUpdate(messages);
+    },
+    (error) => {
+      if (onError) onError(error);
+    }
+  );
+}
